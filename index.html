@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04121c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Jarvis · Musique</title>
+<style>
+:root{--bg:#04121c;--panel:#0a2233;--line:#12425e;--cy:#32d5ff;--tx:#d8f3ff;--mut:#7ba6bb;--ok:#3dffb0;--bad:#ff5c7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% 0,#0b2a40 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:14px;letter-spacing:.35em;text-transform:uppercase;color:var(--cy);text-align:center;margin:18px 0 6px;font-weight:600}
+#overlay{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#overlay p{color:var(--mut);max-width:380px;margin:0}
+button{font:inherit;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}
+button:active{transform:scale(.97)}
+.big{background:var(--cy);color:#022;border:0;font-weight:700;font-size:17px;padding:16px 34px;border-radius:40px;box-shadow:0 0 30px #32d5ff66}
+#orbwrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 4px}
+#orb{width:110px;height:110px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,#32d5ff55,#32d5ff08 70%);box-shadow:0 0 30px #32d5ff44,inset 0 0 25px #32d5ff33;transition:.3s}
+#orb.on{animation:pulse 2.2s ease-in-out infinite}
+#orb.off{border-color:var(--bad);box-shadow:0 0 25px #ff5c7a44;background:radial-gradient(circle,#ff5c7a33,transparent 70%)}
+#orb.hear{border-color:var(--ok);box-shadow:0 0 45px #3dffb088}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 50px #32d5ff77,inset 0 0 30px #32d5ff44}}
+#status{color:var(--mut);font-size:13px;margin-top:10px;min-height:18px;text-align:center}
+#heard{color:var(--cy);font-size:14px;min-height:20px;text-align:center;font-style:italic}
+.card{background:#0a2233cc;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+#now{font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{width:100%;height:6px;background:#12425e;border-radius:4px;margin:12px 0 4px;cursor:pointer;overflow:hidden}
+#fill{height:100%;width:0;background:var(--cy)}
+#time{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.ctrl{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.ctrl button{font-size:20px;width:56px;height:48px;padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+label.sw{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
+#list{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto}
+#list li{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #12425e55;cursor:pointer}
+#list li.cur{color:var(--cy);font-weight:600}
+#list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list li b{color:var(--mut);font-weight:400;padding:2px 8px}
+#drop.over{outline:2px dashed var(--cy)}
+#log{font-size:12px;color:var(--mut);max-height:120px;overflow:auto;margin-top:8px}
+#log div{padding:1px 0}
+details{color:var(--mut);font-size:13px}
+summary{cursor:pointer;color:var(--cy)}
+details ul{margin:8px 0 0;padding-left:18px}
+.small{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <h1 style="margin:0">Jarvis</h1>
+  <div id="orb" class="on" style="width:90px;height:90px"></div>
+  <button class="big" id="start">Activer Jarvis</button>
+  <p id="oerr">Un seul appui est nécessaire à chaque ouverture : les navigateurs interdisent de lancer le son et le micro sans geste de ta part. Ensuite, tout se fait à la voix.</p>
+</div>
+
+<main>
+  <h1>Jarvis</h1>
+  <div style="text-align:center"><button id="bInstall" class="small" hidden>⬇ Installer Jarvis sur cet ordinateur</button></div>
+  <div id="orbwrap">
+    <div id="orb" class="off"></div>
+    <div id="status">Micro inactif</div>
+    <div id="heard">&nbsp;</div>
+  </div>
+
+  <div class="card">
+    <div id="now">Aucune musique</div>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="time"><span id="tc">0:00</span><span id="td">0:00</span></div>
+    <div class="ctrl">
+      <button id="bPrev" title="Précédente">⏮</button>
+      <button id="bPlay" title="Lecture / pause">▶</button>
+      <button id="bNext" title="Suivante">⏭</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="sw">Volume <input type="range" id="vol" min="0" max="100" value="80"></label>
+      <button id="bShuf" class="small">🔀 Aléatoire : non</button>
+      <button id="bLoop" class="small">🔁 Répéter : non</button>
+    </div>
+  </div>
+
+  <div class="card" id="drop">
+    <div class="row">
+      <strong id="count">Ma musique (0)</strong>
+      <span>
+        <button id="bImp">+ Importer des MP3</button>
+        <button id="bClear" class="small">Tout effacer</button>
+      </span>
+    </div>
+    <input type="file" id="file" accept="audio/*,.mp3" multiple hidden>
+    <ul id="list"></ul>
+    <p class="small" id="empty">Importe tes MP3 (ou glisse-les ici). Ils sont gardés dans ce navigateur : tu ne les réimportes pas à chaque fois.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label class="sw"><input type="checkbox" id="oSpeak" checked> Jarvis répond à voix haute</label>
+      <label class="sw"><input type="checkbox" id="oWake"> Dire « Jarvis » avant chaque ordre</label>
+    </div>
+    <details style="margin-top:10px">
+      <summary>Ordres vocaux</summary>
+      <ul>
+        <li><b>Lecture</b> : « joue », « lance la musique », « reprends », « remets la musique »</li>
+        <li><b>Pause</b> : « pause », « stop », « arrête », « tais-toi »</li>
+        <li><b>Navigation</b> : « suivante », « précédente », « passe »</li>
+        <li><b>Un titre précis</b> : « joue [nom du fichier] » (même un morceau du nom suffit)</li>
+        <li><b>Volume</b> : « plus fort », « moins fort », « volume 40 », « muet »</li>
+        <li><b>Modes</b> : « aléatoire », « désactive aléatoire », « répète », « arrête de répéter »</li>
+        <li><b>Info</b> : « quelle musique c'est ? »</li>
+      </ul>
+    </details>
+    <div id="log"></div>
+  </div>
+</main>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const $ = s => document.querySelector(s);
+const audio = $('#audio');
+let tracks = [], cur = -1, shuffle = false, loop = false;
+let wantListen = false, rec = null, speaking = false, lastHeard = '', lastHeardAt = 0;
+
+/* ---------- Stockage local (IndexedDB) ---------- */
+const dbp = new Promise((res, rej) => {
+  const r = indexedDB.open('jarvis-music', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('t', {keyPath: 'id', autoIncrement: true});
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function tx(mode, fn) {
+  const d = await dbp;
+  return new Promise((res, rej) => {
+    const t = d.transaction('t', mode), r = fn(t.objectStore('t'));
+    t.oncomplete = () => res(r.result);
+    t.onerror = () => rej(t.error);
+  });
+}
+async function loadTracks() {
+  let all = [];
+  try { all = await tx('readonly', s => s.getAll()); } catch (e) { log('Stockage indisponible : ' + e); }
+  const playingId = tracks[cur]?.id;
+  tracks.forEach(t => URL.revokeObjectURL(t.url));
+  tracks = all.map(t => ({id: t.id, name: t.name, norm: norm(t.name), url: URL.createObjectURL(t.blob)}));
+  cur = tracks.findIndex(t => t.id === playingId);
+  renderList();
+}
+async function addFiles(files) {
+  const ok = [...files].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name));
+  for (const f of ok) await tx('readwrite', s => s.add({name: f.name.replace(/\.[^.]+$/, ''), blob: f}));
+  await loadTracks();
+  log(ok.length + ' fichier(s) importé(s)');
+}
+
+/* ---------- Utilitaires ---------- */
+function norm(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[’'`]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function fmt(t) { if (!isFinite(t)) return '0:00'; const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); }
+function log(m) {
+  const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('fr-FR') + '  ' + m;
+  $('#log').prepend(d);
+}
+function say(text) {
+  log('Jarvis : ' + text);
+  if (!$('#oSpeak').checked || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR';
+  speaking = true;
+  u.onend = u.onerror = () => setTimeout(() => speaking = false, 600);
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ---------- Lecteur ---------- */
+function renderList() {
+  $('#count').textContent = 'Ma musique (' + tracks.length + ')';
+  $('#empty').style.display = tracks.length ? 'none' : '';
+  const ul = $('#list'); ul.innerHTML = '';
+  tracks.forEach((t, i) => {
+    const li = document.createElement('li'); if (i === cur) li.className = 'cur';
+    li.innerHTML = '<span></span><b title="Supprimer">✕</b>';
+    li.firstChild.textContent = (i === cur ? '♪ ' : '') + t.name;
+    li.onclick = () => play(i);
+    li.querySelector('b').onclick = async e => {
+      e.stopPropagation();
+      if (i === cur) { audio.pause(); audio.removeAttribute('src'); cur = -1; $('#now').textContent = 'Aucune musique'; }
+      await tx('readwrite', s => s.delete(t.id)); await loadTracks();
+    };
+    ul.appendChild(li);
+  });
+}
+function play(i) {
+  if (!tracks.length) return say("Je n'ai aucune musique. Importe des fichiers MP3.");
+  cur = (i + tracks.length) % tracks.length;
+  audio.src = tracks[cur].url;
+  audio.play().catch(e => log('Lecture bloquée : ' + e.message));
+  $('#now').textContent = tracks[cur].name;
+  renderList();
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: tracks[cur].name, artist: 'Jarvis'});
+}
+function nextIdx() {
+  if (shuffle && tracks.length > 1) { let j; do { j = Math.floor(Math.random() * tracks.length); } while (j === cur); return j; }
+  return cur + 1;
+}
+function next() { play(nextIdx()); }
+function prev() { if (audio.currentTime > 4) audio.currentTime = 0; else play(cur - 1); }
+function resume() {
+  if (cur < 0 || !audio.src) return play(shuffle ? Math.floor(Math.random() * tracks.length) : 0);
+  audio.play();
+}
+function setVol(v) { v = Math.max(0, Math.min(100, v)); audio.volume = v / 100; $('#vol').value = v; audio.muted = false; }
+audio.onended = () => loop ? (audio.currentTime = 0, audio.play()) : next();
+audio.onplay = audio.onpause = () => { $('#bPlay').textContent = audio.paused ? '▶' : '⏸'; };
+audio.ontimeupdate = () => {
+  $('#fill').style.width = (audio.duration ? audio.currentTime / audio.duration * 100 : 0) + '%';
+  $('#tc').textContent = fmt(audio.currentTime); $('#td').textContent = fmt(audio.duration);
+};
+$('#bar').onclick = e => { if (audio.duration) audio.currentTime = e.offsetX / e.currentTarget.clientWidth * audio.duration; };
+$('#bPlay').onclick = () => audio.paused ? resume() : audio.pause();
+$('#bNext').onclick = next; $('#bPrev').onclick = prev;
+$('#vol').oninput = e => setVol(+e.target.value);
+function setShuffle(v) { shuffle = v; $('#bShuf').textContent = '🔀 Aléatoire : ' + (v ? 'oui' : 'non'); }
+function setLoop(v) { loop = v; $('#bLoop').textContent = '🔁 Répéter : ' + (v ? 'oui' : 'non'); }
+$('#bShuf').onclick = () => setShuffle(!shuffle); $('#bLoop').onclick = () => setLoop(!loop);
+$('#bImp').onclick = () => $('#file').click();
+$('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('#bClear').onclick = async () => {
+  if (!confirm('Supprimer toute la musique importée ?')) return;
+  audio.pause(); audio.removeAttribute('src'); cur = -1; $('#now').textContent = 'Aucune musique';
+  await tx('readwrite', s => s.clear()); await loadTracks();
+};
+const drop = $('#drop');
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+if ('mediaSession' in navigator) {
+  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+  h('play', resume); h('pause', () => audio.pause()); h('nexttrack', next); h('previoustrack', prev);
+}
+
+/* ---------- Ordres vocaux ---------- */
+function findTrack(q) {
+  const words = q.split(' ').filter(w => w.length > 1);
+  if (!words.length) return -1;
+  let best = -1, bs = 0;
+  tracks.forEach((t, i) => {
+    let s = words.filter(w => t.norm.includes(w)).length / words.length;
+    if (t.norm.includes(q)) s += 1;
+    if (s > bs) { bs = s; best = i; }
+  });
+  return bs >= 0.5 ? best : -1;
+}
+const FILLER = /\b(le|la|les|l|un|une|du|de|des|moi|titre|chanson|musique|morceau|s il te plait|stp|svp)\b/g;
+
+function command(t) {
+  let m;
+  // 1) « joue <titre> »
+  if ((m = t.match(/^(?:joue|jouer|lance|lancer|mets|met|ecoute|ecouter|play|passe)\s+(.+)$/))) {
+    const q = m[1].replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
+    const i = findTrack(q);
+    if (i >= 0) { play(i); return say('Je lance ' + tracks[i].name); }
+  }
+  if (/\b(suivant|suivante|prochaine|prochain|next|passe|saute)\b/.test(t)) { next(); return say('Suivante'); }
+  if (/\b(precedent|precedente|revient|reviens|retour)\b/.test(t)) { prev(); return say('Précédente'); }
+  if ((m = t.match(/volume\D*(\d{1,3})/))) { setVol(+m[1]); return say('Volume à ' + m[1]); }
+  if (/\b(plus fort|monte|augmente)\b/.test(t)) { setVol(audio.volume * 100 + 15); return say('Volume ' + Math.round(audio.volume * 100)); }
+  if (/\b(moins fort|baisse|diminue)\b/.test(t)) { setVol(audio.volume * 100 - 15); return say('Volume ' + Math.round(audio.volume * 100)); }
+  if (/\b(muet|mute)\b/.test(t)) { audio.muted = !audio.muted; return say(audio.muted ? 'Son coupé' : 'Son rétabli'); }
+  if (/\b(aleatoire|melange|shuffle)\b/.test(t)) { const off = /\b(desactive|arrete|enleve|sans)\b/.test(t); setShuffle(!off); return say(off ? 'Lecture dans l\'ordre' : 'Mode aléatoire'); }
+  if (/\b(repete|repeter|boucle)\b/.test(t)) { const off = /\b(desactive|arrete|enleve|sans)\b/.test(t); setLoop(!off); return say(off ? 'Répétition désactivée' : 'Je répète ce titre'); }
+  if (/\b(pause|stop|stoppe|arrete|tais toi|silence|coupe)\b/.test(t)) { audio.pause(); return say('Pause'); }
+  if (/(quelle|quel|c est quoi|qu est ce que).*(musique|titre|chanson|morceau)|\bqui chante\b/.test(t))
+    return say(cur >= 0 ? 'C\'est ' + tracks[cur].name : 'Rien ne joue');
+  if (/\b(reprend|reprends|remet|remets|continue|relance|resume|play|joue|lance|mets|met|demarre|musique)\b/.test(t)) {
+    if (!tracks.length) return say('Je n\'ai aucune musique.');
+    resume(); return say('C\'est parti');
+  }
+  log('Non compris : « ' + t + ' »');
+}
+
+function handle(raw) {
+  if (speaking) return;
+  const now = Date.now(), t0 = norm(raw);
+  if (!t0 || (t0 === lastHeard && now - lastHeardAt < 1500)) return;
+  lastHeard = t0; lastHeardAt = now;
+  $('#heard').textContent = '« ' + raw.trim() + ' »';
+  const wake = /\b(jarvis|jarvice|garvis|djarvis)\b/;
+  if ($('#oWake').checked && !wake.test(t0)) return;
+  const t = t0.replace(/\b(jarvis|jarvice|garvis|djarvis)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (t) command(t); else say('Oui ?');
+}
+
+/* ---------- Micro toujours à l'écoute ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function orb(state, text) {
+  const o = document.querySelector('#orbwrap #orb'); o.className = state; $('#status').textContent = text;
+}
+function startRec() {
+  if (!wantListen) return;
+  rec = new SR(); rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
+  // Hors connexion : tente la reconnaissance sur l'appareil (Chrome récent, pack de langue requis)
+  if (!navigator.onLine && localSTT && 'processLocally' in rec) rec.processLocally = true;
+  rec.onstart = () => orb('on', 'À l\'écoute — dis « joue », « pause », « suivante »…');
+  rec.onspeechstart = () => orb('on hear', 'Je t\'entends…');
+  rec.onspeechend = () => orb('on', 'À l\'écoute');
+  rec.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) handle(r[0].transcript);
+      else $('#heard').textContent = '… ' + r[0].transcript;
+    }
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      wantListen = false; orb('off', 'Micro refusé — autorise-le dans les réglages du site');
+    } else if (e.error === 'language-not-supported' || e.error === 'network') {
+      if (e.error === 'language-not-supported') localSTT = false;
+      orb('on', navigator.onLine ? 'Micro : service vocal injoignable' : 'Hors connexion : commandes vocales indisponibles (les boutons marchent)');
+    } else if (e.error !== 'no-speech' && e.error !== 'aborted') log('Micro : ' + e.error);
+  };
+  rec.onend = () => { if (wantListen) { orb('on', 'Reconnexion du micro…'); setTimeout(startRec, 300); } else orb('off', 'Micro inactif'); };
+  try { rec.start(); } catch (e) { setTimeout(startRec, 800); }
+}
+async function keepAwake() {
+  try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wantListen) keepAwake(); });
+
+$('#start').onclick = async () => {
+  // Débloque le son (geste utilisateur)
+  audio.muted = true; audio.play().catch(() => {}); audio.pause(); audio.muted = false;
+  if (!SR) {
+    $('#oerr').textContent = 'Ce navigateur ne gère pas la reconnaissance vocale. Utilise Chrome ou Edge (Android / PC) ou Safari récent (iPhone).';
+    $('#oerr').style.color = 'var(--bad)'; return;
+  }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({audio: true});  // déclenche la demande d'autorisation
+    s.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    $('#oerr').textContent = 'Micro refusé. Autorise le micro pour ce site (cadenas dans la barre d\'adresse), puis recharge la page.';
+    $('#oerr').style.color = 'var(--bad)'; return;
+  }
+  $('#overlay').style.display = 'none';
+  wantListen = true; keepAwake(); startRec();
+  say('Jarvis en ligne. ' + (tracks.length ? 'Dis joue pour lancer la musique.' : 'Importe tes musiques pour commencer.'));
+};
+
+setVol(80);
+loadTracks();
+/* ---------- Application installable, mises à jour auto, hors connexion ---------- */
+let localSTT = false, installEvt = null;
+(async () => {   // reconnaissance vocale locale (si le navigateur la propose)
+  try {
+    if (SR && SR.available) {
+      const o = {langs: ['fr-FR'], processLocally: true};
+      const st = await SR.available(o);
+      if (st === 'downloadable' || st === 'downloading') { if (navigator.onLine) await SR.install(o); }
+      localSTT = (await SR.available(o)) === 'available';
+    }
+  } catch (e) {}
+})();
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
+$('#bInstall').onclick = async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#bInstall').hidden = true; } };
+window.addEventListener('appinstalled', () => { $('#bInstall').hidden = true; log('Jarvis installé'); });
+window.addEventListener('online', () => { if (wantListen && rec) try { rec.abort(); } catch (e) {} });
+window.addEventListener('offline', () => { if (wantListen && rec) try { rec.abort(); } catch (e) {} });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.update();
+    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);   // vérifie chaque heure
+  }).catch(e => log('Mode hors connexion indisponible : ' + e.message));
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl) return;                       // première installation : rien à recharger
+    if (audio.paused) location.reload();        // nouvelle version : on recharge sans couper la musique
+    else { pendingReload = true; log('Mise à jour prête : appliquée à la prochaine pause'); }
+  });
+  audio.addEventListener('pause', () => { if (pendingReload) location.reload(); });
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();   // empêche le navigateur d'effacer tes MP3
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Jarvis — Musique à la voix",
+  "short_name": "Jarvis",
+  "description": "Lecteur de MP3 piloté à la voix, utilisable hors connexion.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04121c",
+  "theme_color": "#04121c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
