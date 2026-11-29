@@ -1,7 +1,7 @@
 {
   "name": "Jarvis — Musique à la voix",
   "short_name": "Jarvis",
-  "description": "Lecteur de MP3 piloté à la voix, utilisable hors connexion.",
+  "description": "Assistant vocal : musique MP3, agenda, listes, rappels et minuteurs. Utilisable hors connexion.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

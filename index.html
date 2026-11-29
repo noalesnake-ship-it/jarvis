@@ -7,54 +7,72 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Jarvis · Musique</title>
+<title>Jarvis</title>
 <style>
-:root{--bg:#04121c;--panel:#0a2233;--line:#12425e;--cy:#32d5ff;--tx:#d8f3ff;--mut:#7ba6bb;--ok:#3dffb0;--bad:#ff5c7a}
+:root{--bg:#04121c;--panel:#0a2233;--line:#12425e;--cy:#32d5ff;--tx:#d8f3ff;--mut:#7ba6bb;--ok:#3dffb0;--bad:#ff5c7a;--warn:#ffc65c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(circle at 50% 0,#0b2a40 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px 40px}
-main{max-width:640px;margin:0 auto}
-h1{font-size:14px;letter-spacing:.35em;text-transform:uppercase;color:var(--cy);text-align:center;margin:18px 0 6px;font-weight:600}
+body{margin:0;background:radial-gradient(circle at 50% 0,#0b2a40 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px 50px}
+main{max-width:680px;margin:0 auto}
+h1{font-size:14px;letter-spacing:.35em;text-transform:uppercase;color:var(--cy);text-align:center;margin:16px 0 6px;font-weight:600}
 #overlay{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
 #overlay p{color:var(--mut);max-width:380px;margin:0}
-button{font:inherit;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}
+button,input,select{font:inherit;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+button{cursor:pointer}
 button:active{transform:scale(.97)}
+input[type=text],input[type=date],input[type=time],select{min-width:0}
+input[type=checkbox],input[type=range]{padding:0}
 .big{background:var(--cy);color:#022;border:0;font-weight:700;font-size:17px;padding:16px 34px;border-radius:40px;box-shadow:0 0 30px #32d5ff66}
-#orbwrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 4px}
-#orb{width:110px;height:110px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,#32d5ff55,#32d5ff08 70%);box-shadow:0 0 30px #32d5ff44,inset 0 0 25px #32d5ff33;transition:.3s}
-#orb.on{animation:pulse 2.2s ease-in-out infinite}
-#orb.off{border-color:var(--bad);box-shadow:0 0 25px #ff5c7a44;background:radial-gradient(circle,#ff5c7a33,transparent 70%)}
-#orb.hear{border-color:var(--ok);box-shadow:0 0 45px #3dffb088}
+#orbwrap{display:flex;flex-direction:column;align-items:center;margin:8px 0 2px}
+.orb{width:84px;height:84px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(circle,#32d5ff55,#32d5ff08 70%);box-shadow:0 0 30px #32d5ff44,inset 0 0 25px #32d5ff33;transition:.3s}
+.orb.on{animation:pulse 2.2s ease-in-out infinite}
+.orb.off{border-color:var(--bad);box-shadow:0 0 25px #ff5c7a44;background:radial-gradient(circle,#ff5c7a33,transparent 70%)}
+.orb.hear{border-color:var(--ok);box-shadow:0 0 45px #3dffb088}
 @keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 50px #32d5ff77,inset 0 0 30px #32d5ff44}}
-#status{color:var(--mut);font-size:13px;margin-top:10px;min-height:18px;text-align:center}
+#status{color:var(--mut);font-size:13px;margin-top:8px;min-height:18px;text-align:center}
 #heard{color:var(--cy);font-size:14px;min-height:20px;text-align:center;font-style:italic}
-.card{background:#0a2233cc;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+#alertbar{display:none;background:#3a2a05;border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:10px;text-align:center}
+#alertbar button{margin-left:10px;padding:4px 12px}
+.tabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;padding:9px 6px;font-size:13px;border-radius:12px}
+.tabs button.act{background:var(--cy);color:#022;border-color:var(--cy);font-weight:700}
+.panel{display:none}.panel.act{display:block}
+.card{background:#0a2233cc;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.small{font-size:12px;color:var(--mut)}
+button.small{font-size:12px;padding:6px 10px}
+label.sw{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
 #now{font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{width:100%;height:6px;background:#12425e;border-radius:4px;margin:12px 0 4px;cursor:pointer;overflow:hidden}
 #fill{height:100%;width:0;background:var(--cy)}
 #time{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
 .ctrl{display:flex;justify-content:center;gap:12px;margin-top:10px}
 .ctrl button{font-size:20px;width:56px;height:48px;padding:0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-label.sw{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
-#list{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow:auto}
-#list li{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #12425e55;cursor:pointer}
-#list li.cur{color:var(--cy);font-weight:600}
-#list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list li b{color:var(--mut);font-weight:400;padding:2px 8px}
+ul.l{list-style:none;margin:8px 0 0;padding:0}
+ul.l li{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #12425e55}
+ul.l li span.t{flex:1;overflow:hidden;text-overflow:ellipsis}
+ul.l li.done span.t{text-decoration:line-through;color:var(--mut)}
+ul.l li b{color:var(--mut);font-weight:400;padding:2px 8px;cursor:pointer}
+#list{max-height:300px;overflow:auto}
+#list li{cursor:pointer}#list li.cur{color:var(--cy);font-weight:600}
 #drop.over{outline:2px dashed var(--cy)}
-#log{font-size:12px;color:var(--mut);max-height:120px;overflow:auto;margin-top:8px}
-#log div{padding:1px 0}
-details{color:var(--mut);font-size:13px}
-summary{cursor:pointer;color:var(--cy)}
-details ul{margin:8px 0 0;padding-left:18px}
-.small{font-size:12px;color:var(--mut)}
+.day{color:var(--cy);font-size:13px;margin:12px 0 2px;text-transform:capitalize}
+.ev .h{color:var(--warn);min-width:52px;font-variant-numeric:tabular-nums}
+.ev.past{opacity:.5}
+.listcard h3{margin:0;font-size:15px}
+.addrow{display:flex;gap:6px;margin-top:8px}.addrow input{flex:1}
+.timer{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #12425e55}
+.timer .d{font-size:22px;font-variant-numeric:tabular-nums;color:var(--cy);min-width:90px}
+#chrono{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;color:var(--cy);margin:6px 0}
+#log{font-size:12px;color:var(--mut);max-height:160px;overflow:auto;margin-top:8px}
+details{color:var(--mut);font-size:13px;margin-top:6px}summary{cursor:pointer;color:var(--cy)}
+details ul{margin:8px 0 0;padding-left:18px}details li{margin-bottom:3px}
 </style>
 </head>
 <body>
 
 <div id="overlay">
   <h1 style="margin:0">Jarvis</h1>
-  <div id="orb" class="on" style="width:90px;height:90px"></div>
+  <div class="orb on"></div>
   <button class="big" id="start">Activer Jarvis</button>
   <p id="oerr">Un seul appui est nécessaire à chaque ouverture : les navigateurs interdisent de lancer le son et le micro sans geste de ta part. Ensuite, tout se fait à la voix.</p>
 </div>
@@ -63,59 +81,144 @@ details ul{margin:8px 0 0;padding-left:18px}
   <h1>Jarvis</h1>
   <div style="text-align:center"><button id="bInstall" class="small" hidden>⬇ Installer Jarvis sur cet ordinateur</button></div>
   <div id="orbwrap">
-    <div id="orb" class="off"></div>
+    <div id="orb" class="orb off"></div>
     <div id="status">Micro inactif</div>
     <div id="heard">&nbsp;</div>
   </div>
+  <div id="alertbar"><span id="alerttxt"></span><button id="alertstop">Arrêter</button></div>
 
-  <div class="card">
-    <div id="now">Aucune musique</div>
-    <div id="bar"><div id="fill"></div></div>
-    <div id="time"><span id="tc">0:00</span><span id="td">0:00</span></div>
-    <div class="ctrl">
-      <button id="bPrev" title="Précédente">⏮</button>
-      <button id="bPlay" title="Lecture / pause">▶</button>
-      <button id="bNext" title="Suivante">⏭</button>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <label class="sw">Volume <input type="range" id="vol" min="0" max="100" value="80"></label>
-      <button id="bShuf" class="small">🔀 Aléatoire : non</button>
-      <button id="bLoop" class="small">🔁 Répéter : non</button>
-    </div>
+  <div class="tabs" id="tabs">
+    <button data-p="pMusic" class="act">🎵 Musique</button>
+    <button data-p="pAgenda">📅 Agenda</button>
+    <button data-p="pListes">📝 Listes</button>
+    <button data-p="pTimers">⏱ Minuteurs</button>
+    <button data-p="pReg">⚙ Réglages</button>
   </div>
 
-  <div class="card" id="drop">
-    <div class="row">
-      <strong id="count">Ma musique (0)</strong>
-      <span>
-        <button id="bImp">+ Importer des MP3</button>
-        <button id="bClear" class="small">Tout effacer</button>
-      </span>
+  <!-- MUSIQUE -->
+  <section class="panel act" id="pMusic">
+    <div class="card">
+      <div id="now">Aucune musique</div>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="time"><span id="tc">0:00</span><span id="td">0:00</span></div>
+      <div class="ctrl">
+        <button id="bPrev" title="Précédente">⏮</button>
+        <button id="bPlay" title="Lecture / pause">▶</button>
+        <button id="bNext" title="Suivante">⏭</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="sw">Volume <input type="range" id="vol" min="0" max="100" value="80"></label>
+        <button id="bShuf" class="small">🔀 Aléatoire : non</button>
+        <button id="bLoop" class="small">🔁 Répéter : non</button>
+      </div>
     </div>
-    <input type="file" id="file" accept="audio/*,.mp3" multiple hidden>
-    <ul id="list"></ul>
-    <p class="small" id="empty">Importe tes MP3 (ou glisse-les ici). Ils sont gardés dans ce navigateur : tu ne les réimportes pas à chaque fois.</p>
-  </div>
+    <div class="card" id="drop">
+      <div class="row">
+        <strong id="count">Ma musique (0)</strong>
+        <span><button id="bImp" class="small">+ Importer des MP3</button> <button id="bClear" class="small">Tout effacer</button></span>
+      </div>
+      <input type="file" id="file" accept="audio/*,.mp3" multiple hidden>
+      <ul class="l" id="list"></ul>
+      <p class="small" id="empty">Importe tes MP3 (ou glisse-les ici). Ils sont gardés dans ce navigateur.</p>
+    </div>
+  </section>
 
-  <div class="card">
-    <div class="row">
-      <label class="sw"><input type="checkbox" id="oSpeak" checked> Jarvis répond à voix haute</label>
-      <label class="sw"><input type="checkbox" id="oWake"> Dire « Jarvis » avant chaque ordre</label>
+  <!-- AGENDA -->
+  <section class="panel" id="pAgenda">
+    <div class="card">
+      <strong>Ajouter un événement</strong>
+      <div class="addrow"><input type="text" id="evTitle" placeholder="Nom (ex. dentiste)"></div>
+      <div class="addrow">
+        <input type="date" id="evDate"><input type="time" id="evTime">
+        <button id="evAdd">Ajouter</button>
+      </div>
+      <p class="small" style="margin:8px 0 0">Ou à la voix : « ajoute dentiste demain à 14h », « rappelle-moi d'appeler Paul dans 20 minutes ».</p>
     </div>
-    <details style="margin-top:10px">
-      <summary>Ordres vocaux</summary>
-      <ul>
-        <li><b>Lecture</b> : « joue », « lance la musique », « reprends », « remets la musique »</li>
-        <li><b>Pause</b> : « pause », « stop », « arrête », « tais-toi »</li>
-        <li><b>Navigation</b> : « suivante », « précédente », « passe »</li>
-        <li><b>Un titre précis</b> : « joue [nom du fichier] » (même un morceau du nom suffit)</li>
-        <li><b>Volume</b> : « plus fort », « moins fort », « volume 40 », « muet »</li>
-        <li><b>Modes</b> : « aléatoire », « désactive aléatoire », « répète », « arrête de répéter »</li>
-        <li><b>Info</b> : « quelle musique c'est ? »</li>
-      </ul>
-    </details>
-    <div id="log"></div>
-  </div>
+    <div class="card"><div id="agenda"></div></div>
+  </section>
+
+  <!-- LISTES -->
+  <section class="panel" id="pListes">
+    <div class="card">
+      <div class="addrow" style="margin-top:0"><input type="text" id="newList" placeholder="Nouvelle liste (ex. courses, cadeaux, à faire…)"><button id="newListBtn">Créer</button></div>
+    </div>
+    <div id="lists"></div>
+  </section>
+
+  <!-- MINUTEURS -->
+  <section class="panel" id="pTimers">
+    <div class="card">
+      <strong>Minuteurs</strong>
+      <div class="row" style="margin-top:8px">
+        <button class="small tq" data-m="1">1 min</button><button class="small tq" data-m="5">5 min</button>
+        <button class="small tq" data-m="10">10 min</button><button class="small tq" data-m="15">15 min</button>
+        <button class="small tq" data-m="30">30 min</button><button class="small tq" data-m="60">1 h</button>
+      </div>
+      <div id="timers"></div>
+    </div>
+    <div class="card">
+      <strong>Chronomètre</strong>
+      <div id="chrono">0:00.0</div>
+      <div class="ctrl" style="margin-top:0"><button id="chGo" style="width:auto;padding:0 16px">Démarrer</button><button id="chReset" style="width:auto;padding:0 16px">Zéro</button></div>
+    </div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="panel" id="pReg">
+    <div class="card">
+      <div class="row">
+        <label class="sw"><input type="checkbox" id="oSpeak" checked> Jarvis répond à voix haute</label>
+        <label class="sw"><input type="checkbox" id="oWake"> Dire « Jarvis » avant chaque ordre</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="sw">Prévenir avant un rendez-vous :
+          <select id="oLead"><option value="0">pas d'avance</option><option value="5">5 min</option><option value="10">10 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="1440">la veille</option></select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="sw">Ma ville (météo) : <input type="text" id="oCity" placeholder="ex. Paris" style="width:150px"></label>
+        <button id="bNotif" class="small">🔔 Autoriser les notifications</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="bLocal" class="small">🎙 Voix hors connexion (expérimental)</button>
+      </div>
+      <p class="small" style="margin:10px 0 0">Les alarmes et rappels ne sonnent que si Jarvis est ouvert (même réduit). Fermé, il ne peut rien déclencher.</p>
+    </div>
+    <div class="card">
+      <strong>Sauvegarde</strong> <span class="small">(agenda, listes, réglages — pas les MP3)</span>
+      <div class="row" style="margin-top:8px;justify-content:flex-start">
+        <button id="bExp" class="small">⬇ Exporter</button>
+        <button id="bImpData" class="small">⬆ Restaurer</button>
+        <input type="file" id="fData" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <strong>Ordres vocaux</strong>
+      <details open><summary>🎵 Musique</summary><ul>
+        <li>« joue », « pause », « reprends », « suivante », « précédente »</li>
+        <li>« joue [nom du morceau] », « plus fort », « volume 40 », « aléatoire », « répète »</li></ul></details>
+      <details><summary>📝 Listes</summary><ul>
+        <li>« ajoute lait et œufs à la liste de courses » (la liste est créée si elle n'existe pas)</li>
+        <li>« retire le lait de la liste de courses », « coche le pain »</li>
+        <li>« lis la liste de courses », « vide la liste de courses », « crée la liste cadeaux », « supprime la liste cadeaux », « mes listes »</li>
+        <li>« note acheter des piles » (ajoute à la liste Notes)</li></ul></details>
+      <details><summary>📅 Agenda et rappels</summary><ul>
+        <li>« ajoute rendez-vous dentiste demain à 14h30 »</li>
+        <li>« ajoute réunion lundi à 9 heures », « ajoute anniversaire de Paul le 15 décembre »</li>
+        <li>« rappelle-moi d'appeler Marie dans 20 minutes » / « … ce soir à 20h »</li>
+        <li>« qu'est-ce que j'ai demain ? », « mon agenda de la semaine », « prochain rendez-vous »</li>
+        <li>« à quelle heure est le dentiste ? », « décale le dentiste à 16h », « supprime le rendez-vous dentiste »</li></ul></details>
+      <details><summary>⏱ Minuteurs</summary><ul>
+        <li>« minuteur 10 minutes », « minuteur pâtes 8 minutes », « réveille-moi dans 1h30 »</li>
+        <li>« combien reste-t-il ? », « annule le minuteur »</li>
+        <li>« lance le chrono », « arrête le chrono », « chrono à zéro »</li></ul></details>
+      <details><summary>ℹ️ Divers</summary><ul>
+        <li>« quelle heure est-il ? », « quel jour on est ? »</li>
+        <li>« combien font 12 fois 7 », « pile ou face », « lance un dé »</li>
+        <li>« météo », « météo à Lyon demain », « ma ville est Paris »</li></ul></details>
+    </div>
+    <div class="card"><strong>Journal</strong><div id="log"></div></div>
+  </section>
 </main>
 
 <audio id="audio" preload="auto"></audio>
@@ -123,16 +226,136 @@ details ul{margin:8px 0 0;padding-left:18px}
 <script>
 const $ = s => document.querySelector(s);
 const audio = $('#audio');
-let tracks = [], cur = -1, shuffle = false, loop = false;
-let wantListen = false, rec = null, speaking = false, lastHeard = '', lastHeardAt = 0;
 
-/* ---------- Stockage local (IndexedDB) ---------- */
+/*NLP-START*/
+/* ===== Langage naturel (fonctions pures, testables) ===== */
+function norm(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[’'`]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const MONTHS = ['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const NW = 'zero|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|premier';
+const NV = {zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,trente:30,quarante:40,cinquante:50,soixante:60,premier:1};
+const UNITRE = 'heures?|h|minutes?|mins?|secondes?|secs?|jours?|semaines?|mois|' + MONTHS.join('|');
+function numWordsNear(s) {   // « dix huit heures » -> « 18 heures » (seulement devant une unité de temps)
+  return s.replace(new RegExp('\\b((?:(?:' + NW + ')(?: et)? )+)(?=(?:' + UNITRE + ')\\b)', 'g'),
+    m => m.trim().split(/ +/).filter(x => x !== 'et').reduce((a, w) => a + NV[w], 0) + ' ');
+}
+function toNorm(raw) {
+  let s = raw.replace(/(\d{1,2})\s*:\s*(\d{2})/g, '$1h$2')
+    .replace(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/g, (m, d, mo) => d + ' ' + (MONTHS[mo - 1] || ''));
+  s = numWordsNear(norm(s));
+  s = s.replace(/\bapres midi\b/g, 'apresmidi');
+  s = s.replace(/\b(\d{1,2}) ?(?:heures?|h)(?![a-z])(?: ?(\d{2})\b)?/g, (m, h, mi) => ' ' + h + 'h' + (mi || '') + ' ');
+  s = s.replace(/\bmidi\b/g, ' 12h ').replace(/\bminuit\b/g, ' 0h ').replace(/\s+/g, ' ');
+  s = s.replace(/\b(\d{1,2})h\s+et\s+demie?\b/g, '$1h30').replace(/\b(\d{1,2})h\s+et\s+quart\b/g, '$1h15')
+       .replace(/\b(\d{1,2})h\s+moins\s+le\s+quart\b/g, (m, h) => ((+h + 23) % 24) + 'h45');
+  return s.replace(/\s+/g, ' ').trim();
+}
+function unitMs(u) { return /^sec/.test(u) ? 1e3 : /^min/.test(u) ? 60e3 : /^jou/.test(u) ? 864e5 : /^sem/.test(u) ? 6048e5 : 36e5; }
+function extractDuration(s, needDans) {
+  const comp = '(?:\\d+h(?:\\d{2})?(?: ?(?:minutes?|mins?))?|\\d+ ?(?:minutes?|mins?|secondes?|secs?|jours?|semaines?)|un quart d heure|(?:une )?demi heure)';
+  const m = s.match(new RegExp((needDans ? '\\bdans ' : '\\b') + '((?:' + comp + '(?: et | )?)+)'));
+  if (!m) return {found: false, ms: 0, out: s};
+  let ms = 0, p = m[1];
+  p = p.replace(/(\d+)h(\d{2})?(?: ?(?:minutes?|mins?))?/g, (x, h, mi) => { ms += h * 36e5 + (mi || 0) * 6e4; return ' '; });
+  p = p.replace(/(\d+) ?(minutes?|mins?|secondes?|secs?|jours?|semaines?)/g, (x, n, u) => { ms += n * unitMs(u); return ' '; });
+  if (/un quart d heure/.test(p)) ms += 15 * 6e4;
+  if (/demi heure/.test(p)) ms += 30 * 6e4;
+  return {found: ms > 0, ms, out: s.replace(m[0], ' ')};
+}
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function parseWhen(s0, now) {
+  let s = ' ' + s0 + ' ', m;
+  const r = {dur: null, h: null, m: 0, day: null, rest: ''};
+  const d = extractDuration(s, true); if (d.found) { r.dur = d.ms; s = d.out; }
+  if ((m = s.match(/(?:\b(?:a|vers|pour)\s+)?\b(\d{1,2})h(\d{2})?(?![a-z0-9])/))) { r.h = +m[1]; r.m = +(m[2] || 0); s = s.replace(m[0], ' '); }
+  const ce = /\b(ce soir|cet apresmidi|ce matin)\b/.test(s);
+  const per = /\bsoir\b/.test(s) ? 'soir' : /\bapresmidi\b/.test(s) ? 'pm' : /\bmatin\b/.test(s) ? 'matin' : null;
+  s = s.replace(/\b(?:de l |du |cet |ce |l )?(soir|apresmidi|matin)\b/g, ' ');
+  if (r.h != null) { if ((per === 'soir' || per === 'pm') && r.h < 12) r.h += 12; }
+  else if (per) { r.h = per === 'soir' ? 20 : per === 'pm' ? 15 : 9; r.m = 0; }
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  let day = null;
+  if (/\bapres demain\b/.test(s)) { day = addDays(today, 2); s = s.replace(/\bapres demain\b/, ' '); }
+  else if (/\bdemain\b/.test(s)) { day = addDays(today, 1); s = s.replace(/\bdemain\b/, ' '); }
+  else if (/\baujourd hui\b/.test(s)) { day = today; s = s.replace(/\baujourd hui\b/, ' '); }
+  else if ((m = s.match(new RegExp('\\b(?:ce |cet )?(' + DAYS.join('|') + ')\\b(?: prochain)?')))) {
+    const delta = (DAYS.indexOf(m[1]) - today.getDay() + 7) % 7 || 7; day = addDays(today, delta); s = s.replace(m[0], ' ');
+  }
+  else if ((m = s.match(new RegExp('\\b(?:le )?(\\d{1,2}) (' + MONTHS.join('|') + ')\\b')))) {
+    let dt = new Date(today.getFullYear(), MONTHS.indexOf(m[2]), +m[1]); if (dt < today) dt = new Date(dt.getFullYear() + 1, dt.getMonth(), dt.getDate());
+    day = dt; s = s.replace(m[0], ' ');
+  }
+  else if ((m = s.match(/\ble (\d{1,2})\b/)) && +m[1] >= 1 && +m[1] <= 31) {
+    let dt = new Date(today.getFullYear(), today.getMonth(), +m[1]); if (dt < today) dt = new Date(today.getFullYear(), today.getMonth() + 1, +m[1]);
+    day = dt; s = s.replace(m[0], ' ');
+  }
+  else if (/\bla semaine prochaine\b/.test(s)) { day = addDays(today, 7); s = s.replace(/\bla semaine prochaine\b/, ' '); }
+  else if (ce) day = today;
+  if (r.dur != null && r.dur >= 864e5 && r.h == null && !day) { day = new Date(now + r.dur); day.setHours(0, 0, 0, 0); r.dur = null; }
+  r.day = day; r.rest = s.replace(/\s+/g, ' ').trim();
+  return r;
+}
+function resolveWhen(r, now) {
+  if (r.dur != null) return {ok: true, ts: now + r.dur, allDay: false};
+  if (r.day) {
+    const d = new Date(r.day);
+    if (r.h != null) { d.setHours(r.h, r.m, 0, 0); return {ok: true, ts: +d, allDay: false}; }
+    return {ok: true, ts: +d, allDay: true};
+  }
+  if (r.h != null) { const d = new Date(now); d.setHours(r.h, r.m, 0, 0); if (+d <= now) d.setDate(d.getDate() + 1); return {ok: true, ts: +d, allDay: false}; }
+  return {ok: false};
+}
+function cleanTitle(s) {
+  let t = ' ' + s + ' ';
+  const kw = (t.match(/\b(rendez vous|rdv|evenement|reunion|rappel|anniversaire)\b/) || [])[1];
+  t = t.replace(/\b(rendez vous|rdv|evenement|reunion|rappel|agenda|calendrier)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t.replace(/\b(de|d|du|des|le|la|l|un|une|a|au|pour|sur|dans|en|vers|et)\b/g, '').trim() && kw && kw !== 'anniversaire') return kw;
+  t = t.replace(/^(?:de |d |du |des |que |qu |a |au |pour |le |la |l |un |une |mon |ma |mes |les |sur |dans |en |avec moi )+/, '')
+       .replace(/(?: a| de| le| la| pour| au| dans| sur| en| et| vers)+$/, '').trim();
+  if (kw && kw !== 'anniversaire' && /^(chez|avec)\b/.test(t)) t = kw + ' ' + t;   // « rendez-vous chez le dentiste »
+  return t;
+}
+function listKey(q) {
+  return q.replace(/\bliste(s)?\b/g, ' ').replace(/^(?:\s*(?:de|des|du|d|la|le|les|l|ma|mon|mes|ta|une|un)\b)+/, '').trim()
+    .split(' ').map(w => w.replace(/s$/, '')).join(' ').trim();
+}
+function overlap(q, name) {   // 0..1 : part des mots de q retrouvés dans name
+  const qw = q.split(' ').filter(w => w.length > 1).map(w => w.replace(/s$/, ''));
+  const nw = norm(name).split(' ').map(w => w.replace(/s$/, ''));
+  if (!qw.length) return 0;
+  return qw.filter(w => nw.includes(w) || norm(name).includes(w)).length / qw.length;
+}
+function splitItems(s) { return s.split(/ et |,/).map(x => x.trim()).filter(Boolean); }
+function evalMath(t) {
+  let e = t.replace(/\bvirgule\b/g, '.').replace(/\b(plus)\b/g, '+').replace(/\b(moins)\b/g, '-')
+    .replace(/\b(fois|multiplie par|multiplie|x)\b/g, '*').replace(/\b(divise par|divise|sur)\b/g, '/')
+    .replace(/\bau carre\b/g, '**2').replace(/[^0-9+\-*/.() ]/g, ' ');
+  if (!/\d/.test(e) || !/[+\-*/]/.test(e)) return null;
+  if (!/^[0-9+\-*/.() ]+$/.test(e) || /[+\-*/]\s*[+*/]/.test(e.replace(/\*\*2/g, ''))) return null;
+  try { const v = Function('"use strict";return (' + e + ')')(); return isFinite(v) ? Math.round(v * 1e6) / 1e6 : null; } catch (x) { return null; }
+}
+/*NLP-END*/
+
+/* ===== Données (stockées dans ce navigateur) ===== */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const DEF = {lists: [], events: [], timers: [], settings: {lead: 10, city: '', speak: true, wake: false}, lastList: null};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('jarvis.data') || '{}')); } catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+S.settings = Object.assign({}, DEF.settings, S.settings || {});
+function save() { try { localStorage.setItem('jarvis.data', JSON.stringify(S)); } catch (e) {} }
+
+/* ===== Musique : stockage MP3 (IndexedDB) ===== */
+let tracks = [], cur = -1, shuffle = false, loop = false;
 const dbp = new Promise((res, rej) => {
   const r = indexedDB.open('jarvis-music', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('t', {keyPath: 'id', autoIncrement: true});
   r.onsuccess = () => res(r.result);
   r.onerror = () => rej(r.error);
 });
+dbp.catch(() => {});
 async function tx(mode, fn) {
   const d = await dbp;
   return new Promise((res, rej) => {
@@ -157,33 +380,88 @@ async function addFiles(files) {
   log(ok.length + ' fichier(s) importé(s)');
 }
 
-/* ---------- Utilitaires ---------- */
-function norm(s) {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[’'`]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
+/* ===== Utilitaires ===== */
 function fmt(t) { if (!isFinite(t)) return '0:00'; const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let speaking = false;
 function log(m) {
   const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('fr-FR') + '  ' + m;
   $('#log').prepend(d);
 }
 function say(text) {
   log('Jarvis : ' + text);
-  if (!$('#oSpeak').checked || !window.speechSynthesis) return;
+  if (!S.settings.speak || !window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR';
   speaking = true;
   u.onend = u.onerror = () => setTimeout(() => speaking = false, 600);
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+let rawMap = {};   // mot normalisé -> mot d'origine (récupère accents et apostrophes pour l'affichage)
+function buildMap(raw) {
+  rawMap = {};
+  raw.split(/[\s'’\-,.;:!?]+/).forEach(w => { if (w) rawMap[norm(w)] = (w.length > 1 && w === w.toUpperCase()) ? w.toLowerCase() : w; });
+}
+function restore(s) {
+  s = s.split(' ').map(w => rawMap[w] || w).join(' ').replace(/\brendez vous\b/gi, 'rendez-vous');
+  return cap(s.replace(/\b(l|d|j|n|s|t|m|c|qu) (?=[aeiouyhàâéèêëîïôùû])/g, "$1'").trim());
+}
+function dayWord(ts, now = Date.now()) {
+  const a = new Date(now); a.setHours(0, 0, 0, 0);
+  const b = new Date(ts); b.setHours(0, 0, 0, 0);
+  const n = Math.round((b - a) / 864e5);
+  if (n === 0) return "aujourd'hui"; if (n === 1) return 'demain'; if (n === 2) return 'après-demain'; if (n === -1) return 'hier';
+  if (n > 2 && n < 7) return DAYS[b.getDay()];
+  return DAYS[b.getDay()] + ' ' + b.getDate() + ' ' + MOIS[b.getMonth()];
+}
+function timeWord(d) { d = new Date(d); const h = d.getHours(), m = d.getMinutes(); return h + (h > 1 ? ' heures' : ' heure') + (m ? ' ' + m : ''); }
+function whenWord(e) { return dayWord(e.ts) + (e.allDay ? '' : ' à ' + timeWord(e.ts)); }
+function durWord(ms) {
+  const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = [];
+  if (h) p.push(h + (h > 1 ? ' heures' : ' heure')); if (m) p.push(m + (m > 1 ? ' minutes' : ' minute')); if (x) p.push(x + (x > 1 ? ' secondes' : ' seconde'));
+  return p.join(' ') || '0 seconde';
+}
+function hhmm(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
-/* ---------- Lecteur ---------- */
+/* ===== Alertes : son, notification, voix ===== */
+let actx = null, ringT = null;
+function beep(n = 3) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < n; i++) {
+      const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .25;
+      o.connect(g); g.connect(actx.destination); const t0 = actx.currentTime + i * .35; o.start(t0); o.stop(t0 + .18);
+    }
+  } catch (e) {}
+}
+function notify(title, body) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opt = {body, icon: 'icon-192.png', tag: title + body};
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(() => new Notification(title, opt));
+    else new Notification(title, opt);
+  } catch (e) {}
+}
+function ringStop() { clearInterval(ringT); ringT = null; $('#alertbar').style.display = 'none'; }
+function alertUser(text, repeat) {
+  beep(3); notify('Jarvis', text); say(text);
+  $('#alerttxt').textContent = text; $('#alertbar').style.display = 'block';
+  clearInterval(ringT);
+  let n = 0;
+  if (repeat) ringT = setInterval(() => { beep(2); if (++n > 10) ringStop(); }, 3500);
+  else setTimeout(() => { if (!ringT) $('#alertbar').style.display = 'none'; }, 15000);
+}
+$('#alertstop').onclick = ringStop;
+
+/* ===== Lecteur ===== */
 function renderList() {
   $('#count').textContent = 'Ma musique (' + tracks.length + ')';
   $('#empty').style.display = tracks.length ? 'none' : '';
   const ul = $('#list'); ul.innerHTML = '';
   tracks.forEach((t, i) => {
     const li = document.createElement('li'); if (i === cur) li.className = 'cur';
-    li.innerHTML = '<span></span><b title="Supprimer">✕</b>';
+    li.innerHTML = '<span class="t"></span><b title="Supprimer">✕</b>';
     li.firstChild.textContent = (i === cur ? '♪ ' : '') + t.name;
     li.onclick = () => play(i);
     li.querySelector('b').onclick = async e => {
@@ -243,7 +521,373 @@ if ('mediaSession' in navigator) {
   h('play', resume); h('pause', () => audio.pause()); h('nexttrack', next); h('previoustrack', prev);
 }
 
-/* ---------- Ordres vocaux ---------- */
+/* ===== Onglets ===== */
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('act', p.id === id));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('act', b.dataset.p === id));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.p));
+
+/* ===== LISTES ===== */
+function findList(q) {
+  const k = listKey(q); if (!k) return null;
+  return S.lists.find(l => listKey(norm(l.name)) === k) || S.lists.find(l => listKey(norm(l.name)).includes(k) || k.includes(listKey(norm(l.name)))) || null;
+}
+function getList(q, create) {
+  let l = findList(q);
+  if (!l && create) {
+    const base = q.replace(/\bliste(s)?\b/g, ' ').replace(/^(?:\s*(?:de|des|du|d|la|le|les|l|ma|mon|mes)\b)+/, '').replace(/\s+/g, ' ').trim();
+    l = {id: uid(), name: restore(base) || 'Courses', items: []}; S.lists.push(l);
+  }
+  if (l) S.lastList = l.id;
+  return l;
+}
+function addItems(l, items) {
+  const added = [];
+  items.forEach(t => {
+    t = t.replace(/^(?:du |de la |de l |des |de |d |un |une |le |la |les |l )/, '').trim() || t;
+    t = restore(t);
+    if (!l.items.some(i => norm(i.t) === norm(t))) { l.items.push({id: uid(), t, done: false}); added.push(t); }
+  });
+  return added;
+}
+function matchItem(l, q) {
+  let best = null, bs = 0;
+  l.items.forEach(i => { const s = overlap(q, i.t) + (norm(i.t) === q ? 1 : 0); if (s > bs) { bs = s; best = i; } });
+  return bs >= 0.6 ? best : null;
+}
+function renderLists() {
+  const box = $('#lists'); box.innerHTML = '';
+  if (!S.lists.length) { box.innerHTML = '<div class="card small">Aucune liste. Dis par exemple « ajoute du lait à la liste de courses ».</div>'; return; }
+  S.lists.forEach(l => {
+    const c = document.createElement('div'); c.className = 'card listcard';
+    c.innerHTML = '<div class="row"><h3>' + esc(l.name) + ' <span class="small">(' + l.items.filter(i => !i.done).length + '/' + l.items.length + ')</span></h3>' +
+      '<span><button class="small cl">Vider</button> <button class="small dl">Supprimer</button></span></div><ul class="l"></ul>' +
+      '<div class="addrow"><input type="text" placeholder="Ajouter à ' + esc(l.name) + '…"><button>+</button></div>';
+    const ul = c.querySelector('ul');
+    l.items.forEach(i => {
+      const li = document.createElement('li'); if (i.done) li.className = 'done';
+      li.innerHTML = '<input type="checkbox"' + (i.done ? ' checked' : '') + '><span class="t">' + esc(i.t) + '</span><b>✕</b>';
+      li.querySelector('input').onchange = e => { i.done = e.target.checked; save(); renderLists(); };
+      li.querySelector('b').onclick = () => { l.items = l.items.filter(x => x !== i); save(); renderLists(); };
+      ul.appendChild(li);
+    });
+    const inp = c.querySelector('.addrow input'), add = () => {
+      inp.value.split(',').map(x => x.trim()).filter(Boolean).forEach(x => { if (!l.items.some(i => norm(i.t) === norm(x))) l.items.push({id: uid(), t: cap(x), done: false}); });
+      save(); renderLists();
+    };
+    c.querySelector('.addrow button').onclick = add; inp.onkeydown = e => { if (e.key === 'Enter') add(); };
+    c.querySelector('.cl').onclick = () => { if (confirm('Vider « ' + l.name + ' » ?')) { l.items = []; save(); renderLists(); } };
+    c.querySelector('.dl').onclick = () => { if (confirm('Supprimer la liste « ' + l.name + ' » ?')) { S.lists = S.lists.filter(x => x !== l); save(); renderLists(); } };
+    box.appendChild(c);
+  });
+}
+$('#newListBtn').onclick = () => { const v = $('#newList').value.trim(); if (v) { buildMap(v); getList(norm(v), true); $('#newList').value = ''; save(); renderLists(); } };
+
+function listCmd(t) {
+  let m;
+  const ART = '(?:la |ma |mon |le |mes |les |l )?', LST = '(?:liste |listes )?', DE = '(?:de |des |du |d )?';
+  if (/^(mes listes|quelles sont mes listes|quelles listes)\b/.test(t)) {
+    say(S.lists.length ? 'Tu as ' + S.lists.length + (S.lists.length > 1 ? ' listes : ' : ' liste : ') + S.lists.map(l => l.name).join(', ') : "Tu n'as aucune liste."); showTab('pListes'); return true;
+  }
+  if ((m = t.match(new RegExp('^(?:cree|creer|fais|nouvelle|ajoute) (?:moi )?(?:la |une |ma )?(?:nouvelle )?liste ' + DE + '(.+)$')))) {
+    const had = !!findList(m[1]); const l = getList(m[1], true); save(); renderLists();
+    say(had ? 'La liste ' + l.name + ' existe déjà' : 'Liste ' + l.name + ' créée'); return true;
+  }
+  if ((m = t.match(new RegExp('^(?:supprime|efface|enleve|retire) ' + ART + 'liste ' + DE + '(.+)$')))) {
+    const l = findList(m[1]); if (!l) { say('Je ne trouve pas cette liste'); return true; }
+    S.lists = S.lists.filter(x => x !== l); save(); renderLists(); say('Liste ' + l.name + ' supprimée'); return true;
+  }
+  if ((m = t.match(new RegExp('^(?:vide|nettoie|vider) (?:de |dans )?' + ART + LST + DE + '(.+)$')))) {
+    const l = findList(m[1]); if (!l) { say('Je ne trouve pas cette liste'); return true; }
+    l.items = []; save(); renderLists(); say('Liste ' + l.name + ' vidée'); return true;
+  }
+  if ((m = t.match(new RegExp('^(?:lis|lit|lire|montre|affiche|que contient|quoi dans|c est quoi dans|dis moi ce qu il y a dans|qu est ce qu il y a dans|qu est ce qu il y a sur) (?:moi )?' + ART + LST + DE + '(.+)$')))) {
+    const l = findList(m[1]);
+    if (!l) { if (/liste/.test(t)) say('Je ne trouve pas cette liste'); else return false; return true; }
+    S.lastList = l.id; showTab('pListes');
+    const todo = l.items.filter(i => !i.done);
+    say(todo.length ? l.name + ' : ' + todo.slice(0, 20).map(i => i.t).join(', ') : 'La liste ' + l.name + ' est vide'); return true;
+  }
+  // « note ... » -> liste Notes
+  if (!/\b(a|sur|dans) (la |ma )?liste\b/.test(t) && (m = t.match(/^(?:prends note|note|ajoute une note|nouvelle note)\s*(?:que |de |d |:)?\s*(.+)$/)) && !parseWhen(m[1], Date.now()).day && parseWhen(m[1], Date.now()).h == null && parseWhen(m[1], Date.now()).dur == null) {
+    const l = getList('notes', true); addItems(l, [m[1]]); save(); renderLists(); say('Noté'); return true;
+  }
+  // coche / décoche
+  if ((m = t.match(/^(coche|barre|raye|check|decoche)\s+(.+)$/))) {
+    let q = m[2], target = null, fl = null;
+    const mm = q.match(new RegExp('^(.+?) (?:de|dans|sur) ' + ART + LST + DE + '(.+)$')); if (mm) { q = mm[1]; fl = findList(mm[2]); }
+    const pool = fl ? [fl] : S.lists; let it = null;
+    pool.forEach(l => { const i = matchItem(l, q.replace(/^(?:le |la |les |l |du |de la |des )/, '')); if (i && !it) { it = i; target = l; } });
+    if (!it) { say('Je ne trouve pas ' + restore(q)); return true; }
+    it.done = m[1] !== 'decoche'; S.lastList = target.id; save(); renderLists(); say(it.done ? it.t + ' coché' : it.t + ' décoché'); return true;
+  }
+  // retire X de la liste Y / retire X
+  if ((m = t.match(/^(?:retire|enleve|supprime|efface|rature|retirer|enlever)\s+(.+)$/))) {
+    const rest = m[1];
+    if (/\b(rendez vous|rdv|evenement|reunion|rappel|agenda)\b/.test(rest)) return false;   // -> agenda
+    let q = rest, l = null;
+    const mm = rest.match(new RegExp('^(.+?) (?:de|dans|sur|a) ' + ART + LST + DE + '(.+)$'));
+    if (mm && findList(mm[2])) { q = mm[1]; l = findList(mm[2]); }
+    const items = splitItems(q.replace(/^(?:le |la |les |l |du |de la |des )/, ''));
+    const pool = l ? [l] : S.lists, done = [], miss = [];
+    items.forEach(q1 => {
+      let hit = false;
+      pool.forEach(pl => { if (hit) return; const i = matchItem(pl, q1); if (i) { pl.items = pl.items.filter(x => x !== i); done.push(i.t); S.lastList = pl.id; hit = true; } });
+      if (!hit) miss.push(q1);
+    });
+    if (!done.length && !l) return false;   // peut être un événement
+    save(); renderLists();
+    say((done.length ? 'Retiré : ' + done.join(', ') : '') + (miss.length ? (done.length ? '. ' : '') + 'Introuvable : ' + miss.map(restore).join(', ') : '')); return true;
+  }
+  // ajoute X à la liste Y
+  if ((m = t.match(/^(?:ajoute|ajouter|rajoute|rajouter|mets|met|inscris|note)\s+(.+)$/))) {
+    const rest = m[1], verb = t.split(' ')[0];
+    if (/\b(musique|chanson|titre|morceau|playlist|volume|minuteur|chrono)\b/.test(rest)) return false;
+    let mm = rest.match(new RegExp('^(.+?) (?:a|sur|dans|en) ' + ART + 'liste ' + DE + '(.+)$')), l = null, items = null;
+    if (mm) { items = splitItems(mm[1]); l = getList(mm[2], true); }
+    else if ((mm = rest.match(new RegExp('^(.+?) (?:a|sur|dans) ' + ART + LST + DE + '(.+)$'))) && findList(mm[2])) { items = splitItems(mm[1]); l = getList(mm[2], false); }
+    else if (['mets', 'met'].includes(verb)) return false;
+    else {   // pas de liste citée : agenda si date/heure, sinon dernière liste
+      const w = parseWhen(rest, Date.now());
+      if (w.day || w.h != null || w.dur != null || /\b(rendez vous|rdv|evenement|reunion|rappel|anniversaire)\b/.test(rest)) return false;
+      l = S.lists.find(x => x.id === S.lastList) || getList('courses', true); items = splitItems(rest);
+    }
+    const added = addItems(l, items); save(); renderLists();
+    say(added.length ? added.join(', ') + ' ajouté' + (added.length > 1 ? 's' : '') + ' à ' + l.name : 'Déjà dans ' + l.name); return true;
+  }
+  return false;
+}
+
+/* ===== AGENDA ===== */
+function sortedEvents() { return S.events.slice().sort((a, b) => a.ts - b.ts); }
+function findEvent(q) {
+  q = q.trim(); if (!q) return null;
+  const now = Date.now(); let best = null, bs = 0;
+  sortedEvents().forEach(e => { const s = overlap(q, e.title) + (e.ts >= now - 864e5 ? 0.01 : 0); if (s > bs) { bs = s; best = e; } });
+  return bs >= 0.6 ? best : null;
+}
+function newEvent(title, w, kind) {
+  const e = {id: uid(), title, ts: w.ts, allDay: w.allDay, kind: kind || 'rdv', lead: kind === 'rappel' ? 0 : S.settings.lead, fired: false};
+  if (w.allDay || w.ts - e.lead * 6e4 <= Date.now()) e.lead = 0;
+  S.events.push(e); save(); renderAgenda(); return e;
+}
+function renderAgenda() {
+  const box = $('#agenda'), now = Date.now(), startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+  const up = sortedEvents().filter(e => e.ts >= +startToday), past = sortedEvents().filter(e => e.ts < +startToday).reverse().slice(0, 10);
+  let html = '', lastDay = '';
+  if (!up.length) html = '<p class="small">Rien de prévu. Dis « ajoute dentiste demain à 14h ».</p>';
+  const line = (e, isPast) => '<li class="ev' + (isPast ? ' past' : '') + '" data-id="' + e.id + '"><span class="h">' + (e.allDay ? 'journée' : hhmm(e.ts)) + '</span><span class="t">' + (e.kind === 'rappel' ? '🔔 ' : '') + esc(e.title) + '</span><b>✕</b></li>';
+  up.forEach(e => {
+    const dl = dayWord(e.ts) + ' — ' + new Date(e.ts).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+    if (dl !== lastDay) { if (lastDay) html += '</ul>'; html += '<div class="day">' + esc(dl) + '</div><ul class="l">'; lastDay = dl; }
+    html += line(e, false);
+  });
+  if (lastDay) html += '</ul>';
+  if (past.length) html += '<details><summary>Passés (' + past.length + ')</summary><ul class="l">' + past.map(e => line(e, true)).join('') + '</ul></details>';
+  box.innerHTML = html;
+  box.querySelectorAll('li b').forEach(b => b.onclick = () => { const id = b.parentNode.dataset.id; S.events = S.events.filter(e => e.id !== id); save(); renderAgenda(); });
+}
+$('#evAdd').onclick = () => {
+  const t = $('#evTitle').value.trim(), d = $('#evDate').value, h = $('#evTime').value;
+  if (!t) return;
+  const day = d ? new Date(d + 'T00:00:00') : new Date(); day.setHours(0, 0, 0, 0);
+  let ts = +day, allDay = true;
+  if (h) { const [hh, mm] = h.split(':'); day.setHours(+hh, +mm); ts = +day; allDay = false; }
+  newEvent(cap(t), {ts, allDay}); $('#evTitle').value = ''; log('Événement ajouté : ' + t);
+};
+function eventsBetween(a, b) { return sortedEvents().filter(e => e.ts >= a && e.ts < b); }
+function sayEvents(list, intro) {
+  if (!list.length) return say(intro + " : rien de prévu.");
+  say(intro + ' : ' + list.slice(0, 10).map(e => e.title + (e.allDay ? '' : ' à ' + timeWord(e.ts)) + (intro.includes('semaine') ? ', ' + dayWord(e.ts) : '')).join(', '));
+}
+function agendaCmd(t) {
+  let m; const now = Date.now();
+  const KW = /\b(rendez vous|rdv|evenement|reunion|rappel|agenda|calendrier|anniversaire)\b/;
+  // a) consultation
+  if (/(qu est ce que j ai|j ai quoi|j ai quelque chose|quel est mon programme|mon agenda|mes rendez vous|mes rdv|mon programme|prochain rendez vous|prochain rdv|ai je (?:quelque chose|un rdv|un rendez vous|rendez vous|des rendez vous)|prevu)/.test(t) && !/^(ajoute|retire|supprime)/.test(t)) {
+    showTab('pAgenda');
+    if (/\bprochain\b/.test(t)) { const e = sortedEvents().find(x => x.ts >= now); say(e ? 'Ton prochain événement : ' + e.title + ', ' + whenWord(e) : 'Rien de prévu'); return true; }
+    const today = new Date(now); today.setHours(0, 0, 0, 0);
+    if (/\bsemaine\b/.test(t)) { sayEvents(eventsBetween(+today, +addDays(today, 7)), 'Cette semaine'); return true; }
+    if (/\bweek end\b/.test(t)) { const d = (6 - today.getDay() + 7) % 7; sayEvents(eventsBetween(+addDays(today, d), +addDays(today, d + 2)), 'Ce week-end'); return true; }
+    const w = parseWhen(t, now), day = w.day || today;
+    sayEvents(eventsBetween(+day, +addDays(day, 1)), cap(dayWord(+day))); return true;
+  }
+  // b) à quelle heure / quand est X
+  if ((m = t.match(/^(?:a quelle heure|quand|c est quand|quelle heure) (?:est |ai je |c est |il y a |a )?(?:mon |ma |le |la |les |l |un |une )?(.+)$/)) && !/\b(est il|est-il)\b/.test(t) && !/^quelle heure est il/.test(t)) {
+    const e = findEvent(cleanTitle(m[1])); if (e) { say(e.title + ' : ' + whenWord(e)); return true; }
+    if (KW.test(t)) { say('Je ne trouve pas cet événement'); return true; }
+    return false;
+  }
+  // c) rappelle-moi
+  if ((m = t.match(/^(?:rappelle moi|rappelle toi|fais moi penser|previens moi|alerte moi|reveille moi)\s*(.*)$/)) && !/\bminuteur\b/.test(t)) {
+    const w = parseWhen(m[1], now), r = resolveWhen(w, now), title = cleanTitle(w.rest);
+    if (!r.ok) { say('Quand dois-je te rappeler ?'); return true; }
+    const e = newEvent(restore(title) || (/^reveille moi/.test(t) ? 'Réveil' : 'Rappel'), r, 'rappel');
+    say('Rappel enregistré : ' + e.title.toLowerCase() + ', ' + (w.dur != null ? 'dans ' + durWord(w.dur) : whenWord(e) + (e.allDay ? ' à 8 heures' : ''))); return true;
+  }
+  // d) décaler
+  if ((m = t.match(/^(?:decale|deplace|reporte|change|modifie)\s+(.+)$/))) {
+    const w = parseWhen(m[1], now), e = findEvent(cleanTitle(w.rest));
+    if (!e) { say('Je ne trouve pas cet événement'); return true; }
+    if (w.day == null && w.h == null && w.dur == null) { say('Pour quand ?'); return true; }
+    const old = new Date(e.ts); let day = w.day ? new Date(w.day) : new Date(old); day.setHours(0, 0, 0, 0);
+    if (w.h != null) { day.setHours(w.h, w.m, 0, 0); e.allDay = false; } else if (!e.allDay) day.setHours(old.getHours(), old.getMinutes(), 0, 0);
+    e.ts = +day; e.fired = false; save(); renderAgenda(); say(e.title + ' déplacé ' + whenWord(e)); return true;
+  }
+  // e) supprimer un événement
+  if ((m = t.match(/^(?:retire|enleve|supprime|efface|annule|annuler|supprimer)\s+(.+)$/))) {
+    if (/\bliste\b|\bminuteur\b|\bchrono/.test(t)) return false;
+    const q = cleanTitle(m[1]), e = findEvent(q);
+    if (e) { S.events = S.events.filter(x => x !== e); save(); renderAgenda(); say(e.title + ' supprimé de l\'agenda'); return true; }
+    if (KW.test(m[1])) { say('Je ne trouve pas ' + (restore(q) || 'cet événement')); return true; }
+    return false;
+  }
+  // f) ajouter un événement
+  if ((m = t.match(/^(?:ajoute|ajouter|rajoute|cree|creer|programme|planifie|note|mets|met|inscris|enregistre|prevois)\s+(.+)$/))) {
+    if (/\bliste\b|\b(musique|chanson|titre|morceau|minuteur|chrono|volume)\b/.test(m[1])) return false;
+    const w = parseWhen(m[1], now), r = resolveWhen(w, now);
+    if (!(KW.test(m[1]) || r.ok)) return false;
+    const title = cleanTitle(w.rest);
+    if (!title) { say("Quel est le nom de l'événement ?"); return true; }
+    if (!r.ok) { say('Pour quand ?'); return true; }
+    const e = newEvent(restore(title), r, 'rdv');
+    say(e.title + ' ajouté ' + whenWord(e)); showTab('pAgenda'); return true;
+  }
+  return false;
+}
+let activated = false;
+function tickAgenda() {
+  if (!activated) return;
+  const now = Date.now(); let ch = false;
+  const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
+  S.events.forEach(e => {
+    if (e.fired) return;
+    const at = e.allDay ? (() => { const d = new Date(e.ts); d.setHours(8, 0, 0, 0); return +d; })() : e.ts - (e.lead || 0) * 6e4;
+    if (now < at) return;
+    e.fired = true; ch = true;
+    if (e.allDay ? e.ts < +startToday : now - e.ts > 864e5) { log('Rappel ancien ignoré : ' + e.title); return; }
+    const late = now - (e.allDay ? at : e.ts) > 10 * 6e4;
+    if (late && !e.allDay) alertUser('Rappel manqué : ' + e.title + ' était prévu ' + whenWord(e), false);
+    else if (!e.allDay && e.lead > 0 && now < e.ts) alertUser('Dans ' + durWord(e.ts - now).replace(/ \d+ seconde.*/, '') + ' : ' + e.title, false);
+    else alertUser((e.kind === 'rappel' ? 'Rappel : ' : e.allDay ? "Aujourd'hui : " : "C'est l'heure : ") + e.title, e.kind === 'rappel');
+  });
+  if (ch) { save(); renderAgenda(); }
+}
+
+/* ===== MINUTEURS & CHRONO ===== */
+function renderTimers() {
+  const box = $('#timers'), now = Date.now();
+  box.innerHTML = S.timers.length ? '' : '<p class="small">Aucun minuteur. Dis « minuteur 10 minutes ».</p>';
+  S.timers.forEach(tm => {
+    const left = Math.max(0, tm.end - now), s = Math.ceil(left / 1000);
+    const div = document.createElement('div'); div.className = 'timer';
+    div.innerHTML = '<span class="d">' + (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '</span><span style="flex:1">' + esc(tm.label || '') + '</span><button class="small">Annuler</button>';
+    div.querySelector('button').onclick = () => { S.timers = S.timers.filter(x => x !== tm); save(); renderTimers(); };
+    box.appendChild(div);
+  });
+}
+function addTimer(ms, label) { S.timers.push({id: uid(), label: label || '', end: Date.now() + ms}); save(); renderTimers(); }
+document.querySelectorAll('.tq').forEach(b => b.onclick = () => { addTimer(+b.dataset.m * 6e4); say('Minuteur de ' + durWord(+b.dataset.m * 6e4)); });
+function tickTimers() {
+  if (!activated) { renderChrono(); return; }
+  const now = Date.now(); const done = S.timers.filter(x => x.end <= now);
+  if (done.length) {
+    S.timers = S.timers.filter(x => x.end > now); save();
+    done.forEach(tm => alertUser('Minuteur terminé' + (tm.label ? ' : ' + tm.label : ''), true));
+  }
+  if ($('#pTimers').classList.contains('act') || done.length) renderTimers();
+  renderChrono();
+}
+const chrono = {run: false, start: 0, acc: 0};
+function chronoMs() { return chrono.acc + (chrono.run ? Date.now() - chrono.start : 0); }
+function renderChrono() {
+  const ms = chronoMs(), s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
+  $('#chrono').textContent = (h ? h + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0') + '.' + Math.floor(ms % 1000 / 100);
+  $('#chGo').textContent = chrono.run ? 'Arrêter' : 'Démarrer';
+}
+function chronoStart() { if (!chrono.run) { chrono.run = true; chrono.start = Date.now(); } }
+function chronoStop() { if (chrono.run) { chrono.acc += Date.now() - chrono.start; chrono.run = false; } }
+$('#chGo').onclick = () => chrono.run ? chronoStop() : chronoStart();
+$('#chReset').onclick = () => { chrono.run = false; chrono.acc = 0; renderChrono(); };
+function timerCmd(t) {
+  let m;
+  if (/\b(chrono|chronometre)\b/.test(t)) {
+    showTab('pTimers');
+    if (/\b(zero|remets|reinitialise|efface|raz)\b/.test(t)) { chrono.run = false; chrono.acc = 0; say('Chrono remis à zéro'); }
+    else if (/\b(arrete|stop|stoppe|coupe|pause)\b/.test(t)) { chronoStop(); say('Chrono arrêté : ' + durWord(chronoMs())); }
+    else if (/\b(combien|temps|ou en est)\b/.test(t)) say(durWord(chronoMs()));
+    else { chronoStart(); say('Chrono lancé'); }
+    return true;
+  }
+  if (S.timers.length && /\b(combien (?:de temps )?(?:il )?reste|temps restant|il reste combien)\b/.test(t)) {
+    say(S.timers.map(x => (x.label ? x.label + ' : ' : '') + durWord(x.end - Date.now())).join('. ')); return true;
+  }
+  if (/\b(minuteur|minuteurs|compte a rebours|timer)\b/.test(t) || /^reveille moi (?:dans|a|vers)\b/.test(t) && extractDuration(t, true).found) {
+    if (/\b(arrete|annule|supprime|coupe|stop|enleve|retire|desactive)\b/.test(t)) {
+      if (!S.timers.length) { say('Aucun minuteur en cours'); return true; }
+      const lab = t.replace(/\b(arrete|annule|supprime|coupe|stop|enleve|retire|desactive|le|la|les|du|de|des|minuteur|minuteurs|timer|compte a rebours|tous|mon|ma)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const tm = lab && S.timers.find(x => overlap(lab, x.label || '') >= 0.6);
+      S.timers = tm ? S.timers.filter(x => x !== tm) : []; save(); renderTimers(); say(tm ? 'Minuteur ' + tm.label + ' annulé' : 'Minuteurs annulés'); return true;
+    }
+    if (/\b(combien|reste|restant|ou en est|il reste)\b/.test(t)) {
+      if (!S.timers.length) { say('Aucun minuteur en cours'); return true; }
+      say(S.timers.map(x => (x.label ? x.label + ' : ' : '') + durWord(x.end - Date.now())).join('. ')); return true;
+    }
+    const d = extractDuration(t, false); let ms = d.ms, out = d.out;
+    if (!d.found && (m = t.match(/\b(\d+)\b/))) { ms = +m[1] * 6e4; out = t.replace(m[0], ' '); }
+    else if (!d.found) { say('Pour combien de temps ?'); return true; }
+    const label = out.replace(/\b(mets|met|lance|lancer|demarre|programme|regle|fais|un|une|le|la|de|d|du|des|pour|minuteur|minuteurs|timer|compte a rebours|reveille moi|dans|pendant|a|moi|en|et)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    addTimer(ms, label ? restore(label) : ''); showTab('pTimers');
+    say('Minuteur ' + (label ? restore(label).toLowerCase() + ' ' : '') + 'de ' + durWord(ms) + ' lancé'); return true;
+  }
+  return false;
+}
+
+/* ===== INFOS : heure, date, calcul, météo… ===== */
+const WMO = [[0, 'ciel dégagé'], [2, 'peu nuageux'], [3, 'couvert'], [48, 'brouillard'], [57, 'bruine'], [67, 'pluie'], [77, 'neige'], [82, 'averses'], [86, "averses de neige"], [99, 'orage']];
+const wmo = c => (WMO.find(w => c <= w[0]) || [0, ''])[1];
+async function weather(cityQ, dayOff) {
+  try {
+    let lat, lon, name = cityQ;
+    if (!cityQ) {
+      if (!navigator.geolocation) return say('Dis-moi pour quelle ville, par exemple météo à Paris.');
+      const p = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {timeout: 8000}));
+      lat = p.coords.latitude; lon = p.coords.longitude; name = 'chez toi';
+    } else {
+      const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(cityQ))).json();
+      if (!g.results || !g.results.length) return say('Je ne trouve pas la ville ' + cityQ);
+      lat = g.results[0].latitude; lon = g.results[0].longitude; name = g.results[0].name;
+    }
+    const w = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4')).json();
+    if (!dayOff) say('À ' + name + ', il fait ' + Math.round(w.current.temperature_2m) + ' degrés, ' + wmo(w.current.weather_code) + '. Maximum ' + Math.round(w.daily.temperature_2m_max[0]) + ', minimum ' + Math.round(w.daily.temperature_2m_min[0]) + ', ' + w.daily.precipitation_probability_max[0] + ' % de risque de pluie.');
+    else { const i = dayOff; say((i === 1 ? 'Demain' : 'Après-demain') + ' à ' + name + ' : ' + wmo(w.daily.weather_code[i]) + ', entre ' + Math.round(w.daily.temperature_2m_min[i]) + ' et ' + Math.round(w.daily.temperature_2m_max[i]) + ' degrés, ' + w.daily.precipitation_probability_max[i] + ' % de risque de pluie.'); }
+  } catch (e) { say(navigator.onLine ? 'Je n\'arrive pas à obtenir la météo' : 'La météo demande une connexion internet'); }
+}
+function infoCmd(t) {
+  let m; const now = new Date();
+  if (/^(?:ma ville est|j habite a|j habite|je suis a)\s+(.+)$/.test(t)) { m = t.match(/^(?:ma ville est|j habite a|j habite|je suis a)\s+(.+)$/); S.settings.city = restore(m[1]); $('#oCity').value = S.settings.city; save(); say('Ville enregistrée : ' + S.settings.city); return true; }
+  if (/\b(meteo|quel temps|pleuvoir|il pleut)\b/.test(t)) {
+    const off = /\bapres demain\b/.test(t) ? 2 : /\bdemain\b/.test(t) ? 1 : 0;
+    m = t.match(/\b(?:a|de|pour|sur|en)\s+(?!demain|apres)([a-z][a-z ]*?)(?: demain| apres demain|$)/);
+    const city = m ? restore(m[1].replace(/^(?:la |le |les |l )/, '')) : S.settings.city;
+    weather(city, off); return true;
+  }
+  if (/^(?:quelle heure|il est quelle heure|tu as l heure|l heure)\b/.test(t) || /\bquelle heure est il\b/.test(t)) { say('Il est ' + timeWord(now)); return true; }
+  if (/\b(quel jour|quelle date|on est quel jour|on est le combien|le combien on est|quel jour sommes nous)\b/.test(t)) { say('Nous sommes ' + DAYS[now.getDay()] + ' ' + now.getDate() + ' ' + MOIS[now.getMonth()] + ' ' + now.getFullYear()); return true; }
+  if ((m = t.match(/^(?:combien (?:font|fait|vaut|est)|calcule|quel est le resultat de|c est combien)\s+(.+)$/))) {
+    const v = evalMath(m[1]); say(v == null ? "Je n'ai pas compris le calcul" : 'Ça fait ' + String(v).replace('.', ',')); return true;
+  }
+  if (/\bpile ou face\b/.test(t)) { say(Math.random() < .5 ? 'Pile' : 'Face'); return true; }
+  if ((m = t.match(/^(?:lance|jette|lancer)\s+(?:un |le |des )?(?:de|des)(?: (?:a )?(\d+))?(?: faces)?$/))) { say('Résultat : ' + (1 + Math.floor(Math.random() * (+m[1] || 6)))); return true; }
+  if (/^(merci|merci beaucoup|super merci)$/.test(t)) { say('Avec plaisir'); return true; }
+  if (/^(bonjour|salut|coucou|hello|bonsoir)$/.test(t)) { say('Bonjour. Que puis-je faire ?'); return true; }
+  if (/^(aide|aide moi|que sais tu faire|qu est ce que tu sais faire|liste des commandes|commandes)$/.test(t)) { showTab('pReg'); say('Je gère la musique, les listes, l\'agenda, les rappels, les minuteurs, la météo et le calcul. Les exemples sont dans Réglages.'); return true; }
+  return false;
+}
+
+/* ===== MUSIQUE : ordres vocaux ===== */
 function findTrack(q) {
   const words = q.split(' ').filter(w => w.length > 1);
   if (!words.length) return -1;
@@ -256,17 +900,15 @@ function findTrack(q) {
   return bs >= 0.5 ? best : -1;
 }
 const FILLER = /\b(le|la|les|l|un|une|du|de|des|moi|titre|chanson|musique|morceau|s il te plait|stp|svp)\b/g;
-
-function command(t) {
+function musicCmd(t) {
   let m;
-  // 1) « joue <titre> »
   if ((m = t.match(/^(?:joue|jouer|lance|lancer|mets|met|ecoute|ecouter|play|passe)\s+(.+)$/))) {
     const q = m[1].replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
     const i = findTrack(q);
     if (i >= 0) { play(i); return say('Je lance ' + tracks[i].name); }
   }
-  if (/\b(suivant|suivante|prochaine|prochain|next|passe|saute)\b/.test(t)) { next(); return say('Suivante'); }
-  if (/\b(precedent|precedente|revient|reviens|retour)\b/.test(t)) { prev(); return say('Précédente'); }
+  if (/\b(suivant|suivante|prochaine|prochain|next|passe|saute)\b/.test(t)) { if (!tracks.length) return say("Je n'ai aucune musique."); next(); return say('Suivante'); }
+  if (/\b(precedent|precedente|revient|reviens|retour)\b/.test(t)) { if (!tracks.length) return say("Je n'ai aucune musique."); prev(); return say('Précédente'); }
   if ((m = t.match(/volume\D*(\d{1,3})/))) { setVol(+m[1]); return say('Volume à ' + m[1]); }
   if (/\b(plus fort|monte|augmente)\b/.test(t)) { setVol(audio.volume * 100 + 15); return say('Volume ' + Math.round(audio.volume * 100)); }
   if (/\b(moins fort|baisse|diminue)\b/.test(t)) { setVol(audio.volume * 100 - 15); return say('Volume ' + Math.round(audio.volume * 100)); }
@@ -283,29 +925,36 @@ function command(t) {
   log('Non compris : « ' + t + ' »');
 }
 
+/* ===== Routage des ordres ===== */
+let lastHeard = '', lastHeardAt = 0;
+function route(t) {
+  if (timerCmd(t) || agendaCmd(t) || listCmd(t) || infoCmd(t)) return;
+  musicCmd(t);
+}
 function handle(raw) {
   if (speaking) return;
   const now = Date.now(), t0 = norm(raw);
   if (!t0 || (t0 === lastHeard && now - lastHeardAt < 1500)) return;
   lastHeard = t0; lastHeardAt = now;
   $('#heard').textContent = '« ' + raw.trim() + ' »';
-  const wake = /\b(jarvis|jarvice|garvis|djarvis)\b/;
-  if ($('#oWake').checked && !wake.test(t0)) return;
-  const t = t0.replace(/\b(jarvis|jarvice|garvis|djarvis)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (t) command(t); else say('Oui ?');
+  const wake = /\b(jarvis|jarvice|garvis|djarvis|jarvi)\b/;
+  if (S.settings.wake && !wake.test(t0)) return;
+  const cleaned = raw.replace(/\b(jarvis|jarvice|garvis|djarvis|jarvi)\b[ ,]*/gi, ' ');
+  buildMap(cleaned);
+  const t = toNorm(cleaned);
+  if (ringT) { ringStop(); if (/^(stop|arrete|ok|merci|c est bon|silence|tais toi|compris)?$/.test(t)) return; }
+  if (t) route(t); else say('Oui ?');
 }
 
-/* ---------- Micro toujours à l'écoute ---------- */
+/* ===== Micro toujours à l'écoute ===== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function orb(state, text) {
-  const o = document.querySelector('#orbwrap #orb'); o.className = state; $('#status').textContent = text;
-}
+let wantListen = false, rec = null, localSTT = false;
+function orb(state, text) { $('#orb').className = 'orb ' + state; $('#status').textContent = text; }
 function startRec() {
   if (!wantListen) return;
   rec = new SR(); rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = true;
-  // Hors connexion : tente la reconnaissance sur l'appareil (Chrome récent, pack de langue requis)
   if (!navigator.onLine && localSTT && 'processLocally' in rec) rec.processLocally = true;
-  rec.onstart = () => orb('on', 'À l\'écoute — dis « joue », « pause », « suivante »…');
+  rec.onstart = () => orb('on', 'À l\'écoute — dis « joue », « ajoute… », « minuteur… »');
   rec.onspeechstart = () => orb('on hear', 'Je t\'entends…');
   rec.onspeechend = () => orb('on', 'À l\'écoute');
   rec.onresult = e => {
@@ -320,72 +969,100 @@ function startRec() {
       wantListen = false; orb('off', 'Micro refusé — autorise-le dans les réglages du site');
     } else if (e.error === 'language-not-supported' || e.error === 'network') {
       if (e.error === 'language-not-supported') localSTT = false;
-      orb('on', navigator.onLine ? 'Micro : service vocal injoignable' : 'Hors connexion : commandes vocales indisponibles (les boutons marchent)');
+      orb('on', navigator.onLine ? 'Micro : service vocal injoignable' : 'Hors connexion : commandes vocales indisponibles (l\'écran marche)');
     } else if (e.error !== 'no-speech' && e.error !== 'aborted') log('Micro : ' + e.error);
   };
   rec.onend = () => { if (wantListen) { orb('on', 'Reconnexion du micro…'); setTimeout(startRec, 300); } else orb('off', 'Micro inactif'); };
   try { rec.start(); } catch (e) { setTimeout(startRec, 800); }
 }
-async function keepAwake() {
-  try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
-}
+async function keepAwake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wantListen) keepAwake(); });
 
 $('#start').onclick = async () => {
-  // Débloque le son (geste utilisateur)
   audio.muted = true; audio.play().catch(() => {}); audio.pause(); audio.muted = false;
-  if (!SR) {
-    $('#oerr').textContent = 'Ce navigateur ne gère pas la reconnaissance vocale. Utilise Chrome ou Edge (Android / PC) ou Safari récent (iPhone).';
-    $('#oerr').style.color = 'var(--bad)'; return;
+  beep(0);   // débloque l'audio des alarmes
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  if (!SR) {   // pas de reconnaissance vocale : on garde l'écran tactile
+    $('#overlay').style.display = 'none'; activated = true; orb('off', 'Voix indisponible ici (utilise Chrome ou Edge) — l\'écran fonctionne');
+    setTimeout(tickAgenda, 2500); return;
   }
   try {
-    const s = await navigator.mediaDevices.getUserMedia({audio: true});  // déclenche la demande d'autorisation
+    const s = await navigator.mediaDevices.getUserMedia({audio: true});
     s.getTracks().forEach(t => t.stop());
   } catch (e) {
-    $('#oerr').textContent = 'Micro refusé. Autorise le micro pour ce site (cadenas dans la barre d\'adresse), puis recharge la page.';
-    $('#oerr').style.color = 'var(--bad)'; return;
+    $('#overlay').style.display = 'none'; activated = true; orb('off', 'Micro refusé — autorise-le (cadenas de la barre d\'adresse) puis recharge');
+    setTimeout(tickAgenda, 2500); return;
   }
   $('#overlay').style.display = 'none';
-  wantListen = true; keepAwake(); startRec();
-  say('Jarvis en ligne. ' + (tracks.length ? 'Dis joue pour lancer la musique.' : 'Importe tes musiques pour commencer.'));
+  activated = true; wantListen = true; keepAwake(); startRec();
+  say('Jarvis en ligne.');
+  setTimeout(tickAgenda, 2500);
 };
 
-setVol(80);
-loadTracks();
-/* ---------- Application installable, mises à jour auto, hors connexion ---------- */
-let localSTT = false, installEvt = null;
-(async () => {   // reconnaissance vocale locale (si le navigateur la propose)
+/* ===== Réglages, sauvegarde ===== */
+$('#oSpeak').checked = S.settings.speak; $('#oWake').checked = S.settings.wake;
+$('#oLead').value = String(S.settings.lead); $('#oCity').value = S.settings.city;
+$('#oSpeak').onchange = e => { S.settings.speak = e.target.checked; save(); };
+$('#oWake').onchange = e => { S.settings.wake = e.target.checked; save(); };
+$('#oLead').onchange = e => { S.settings.lead = +e.target.value; save(); };
+$('#oCity').onchange = e => { S.settings.city = e.target.value.trim(); save(); };
+$('#bNotif').onclick = async () => {
+  if (!('Notification' in window)) return log('Notifications non disponibles ici');
+  const p = await Notification.requestPermission(); log('Notifications : ' + (p === 'granted' ? 'autorisées' : 'refusées'));
+};
+$('#bExp').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'}));
+  a.download = 'jarvis-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+};
+$('#bImpData').onclick = () => $('#fData').click();
+$('#fData').onchange = async e => {
   try {
-    if (SR && SR.available) {
-      const o = {langs: ['fr-FR'], processLocally: true};
-      const st = await SR.available(o);
-      if (st === 'downloadable' || st === 'downloading') { if (navigator.onLine) await SR.install(o); }
-      localSTT = (await SR.available(o)) === 'available';
-    }
-  } catch (e) {}
-})();
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!Array.isArray(d.lists) || !Array.isArray(d.events)) throw new Error('fichier invalide');
+    if (!confirm('Remplacer l\'agenda et les listes actuels par cette sauvegarde ?')) return;
+    S = Object.assign({}, DEF, d); S.settings = Object.assign({}, DEF.settings, d.settings || {}); save(); location.reload();
+  } catch (x) { log('Restauration impossible : ' + x.message); }
+  e.target.value = '';
+};
 
+/* ===== Application installable, mises à jour auto, hors connexion ===== */
+let installEvt = null;
+localSTT = !!S.settings.localSTT;   // activé seulement si tu l'as demandé (bouton Réglages)
+$('#bLocal').onclick = async () => {   // expérimental : reconnaissance vocale sur l'appareil, pour le hors connexion
+  try {
+    if (!(SR && SR.available)) return log('Voix locale non proposée par ce navigateur');
+    if (!navigator.onLine) return log('Connecte-toi à internet pour télécharger le pack de langue');
+    const o = {langs: ['fr-FR'], processLocally: true};
+    let st = await SR.available(o);
+    if (st === 'downloadable' || st === 'downloading') { log('Téléchargement du pack de langue…'); await SR.install(o); st = await SR.available(o); }
+    localSTT = st === 'available'; S.settings.localSTT = localSTT; save();
+    log(localSTT ? 'Voix hors connexion prête' : 'Voix hors connexion indisponible (' + st + ')');
+  } catch (e) { log('Voix hors connexion impossible : ' + e.message); }
+};
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
 $('#bInstall').onclick = async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#bInstall').hidden = true; } };
 window.addEventListener('appinstalled', () => { $('#bInstall').hidden = true; log('Jarvis installé'); });
-window.addEventListener('online', () => { if (wantListen && rec) try { rec.abort(); } catch (e) {} });
-window.addEventListener('offline', () => { if (wantListen && rec) try { rec.abort(); } catch (e) {} });
-
+['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { if (wantListen && rec) try { rec.abort(); } catch (e) {} }));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadCtrl = !!navigator.serviceWorker.controller;
   let pendingReload = false;
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.update();
-    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);   // vérifie chaque heure
+    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
   }).catch(e => log('Mode hors connexion indisponible : ' + e.message));
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadCtrl) return;                       // première installation : rien à recharger
-    if (audio.paused) location.reload();        // nouvelle version : on recharge sans couper la musique
+    if (!hadCtrl) return;
+    if (audio.paused) location.reload();
     else { pendingReload = true; log('Mise à jour prête : appliquée à la prochaine pause'); }
   });
   audio.addEventListener('pause', () => { if (pendingReload) location.reload(); });
 }
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist();   // empêche le navigateur d'effacer tes MP3
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+/* ===== Démarrage ===== */
+setVol(80); loadTracks(); renderAgenda(); renderLists(); renderTimers(); renderChrono();
+setInterval(() => { tickAgenda(); tickTimers(); }, 1000);
+window.__jarvis = {handle, S: () => S, route, tracks: () => tracks};
 </script>
 </body>
 </html>
