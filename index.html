@@ -182,7 +182,7 @@ details ul{margin:8px 0 0;padding-left:18px}details li{margin-bottom:3px}
       <div class="row" style="margin-top:12px">
         <button id="bLocal" class="small">🎙 Voix hors connexion (expérimental)</button>
       </div>
-      <p class="small" style="margin:10px 0 0">Les alarmes et rappels ne sonnent que si Jarvis est ouvert (même réduit). Fermé, il ne peut rien déclencher.</p>
+      <p class="small" style="margin:10px 0 0">Jarvis t'écoute tant que sa fenêtre est ouverte, même réduite ou derrière d'autres fenêtres (PC). Fermé, ou téléphone verrouillé, le navigateur coupe le micro : un site ne peut pas faire autrement.</p>
     </div>
     <div class="card">
       <strong>Sauvegarde</strong> <span class="small">(agenda, listes, réglages — pas les MP3)</span>
@@ -948,7 +948,7 @@ function handle(raw) {
 
 /* ===== Micro toujours à l'écoute ===== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let wantListen = false, rec = null, localSTT = false;
+let wantListen = false, rec = null, localSTT = false, micStream = null;
 function orb(state, text) { $('#orb').className = 'orb ' + state; $('#status').textContent = text; }
 function startRec() {
   if (!wantListen) return;
@@ -976,7 +976,11 @@ function startRec() {
   try { rec.start(); } catch (e) { setTimeout(startRec, 800); }
 }
 async function keepAwake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {} }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && wantListen) keepAwake(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && wantListen) keepAwake();
+  document.title = document.hidden && wantListen ? '🎙 Jarvis (à l\'écoute)' : 'Jarvis';
+  tick();
+});
 
 $('#start').onclick = async () => {
   audio.muted = true; audio.play().catch(() => {}); audio.pause(); audio.muted = false;
@@ -987,8 +991,8 @@ $('#start').onclick = async () => {
     setTimeout(tickAgenda, 2500); return;
   }
   try {
-    const s = await navigator.mediaDevices.getUserMedia({audio: true});
-    s.getTracks().forEach(t => t.stop());
+    // On garde le micro ouvert : le navigateur ne ralentit plus la page quand elle est réduite ou en arrière-plan
+    micStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
   } catch (e) {
     $('#overlay').style.display = 'none'; activated = true; orb('off', 'Micro refusé — autorise-le (cadenas de la barre d\'adresse) puis recharge');
     setTimeout(tickAgenda, 2500); return;
@@ -1061,7 +1065,13 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
 /* ===== Démarrage ===== */
 setVol(80); loadTracks(); renderAgenda(); renderLists(); renderTimers(); renderChrono();
-setInterval(() => { tickAgenda(); tickTimers(); }, 1000);
+let lastTick = 0;
+function tick() { const n = Date.now(); if (n - lastTick < 900) return; lastTick = n; tickAgenda(); tickTimers(); }
+setInterval(tick, 1000);
+try {   // un « Worker » n'est pas ralenti quand la page est en arrière-plan : alarmes et minuteurs restent à l'heure
+  const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], {type: 'text/javascript'})));
+  wk.onmessage = tick;
+} catch (e) {}
 window.__jarvis = {handle, S: () => S, route, tracks: () => tracks};
 </script>
 </body>
